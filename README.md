@@ -23,7 +23,7 @@ Do not connect this bot to public servers with coding enabled. This project allo
 
 - [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc) (up to v1.21.6, recommend v1.21.6)
 - [Node.js Installed](https://nodejs.org/) (Node v18 or v20 LTS recommended. Node v24+ may cause issues with native dependencies)
-- At least one API key from a supported API provider. See [supported APIs](#model-customization). OpenAI is the default.
+- At least one API key from a supported API provider, or a supported local provider. See [supported APIs](#model-customization). OpenAI is the default.
 
 > [!Important]
 > If installing node on windows, ensure you check `Automatically install the necessary tools`
@@ -36,7 +36,7 @@ Do not connect this bot to public servers with coding enabled. This project allo
 
 2. Download the [latest release](https://github.com/mindcraft-bots/mindcraft/releases/latest) and unzip it, or clone the repository.
 
-3. Rename `keys.example.json` to `keys.json` and fill in your API keys (you only need one). The desired model is set in `andy.json` or other profiles. For other models refer to the table below.
+3. Rename `keys.example.json` to `keys.json` and fill in your API keys (you only need one for remote APIs). Local providers such as Ollama, LM Studio, and vLLM do not require a Mindcraft API key. The desired model is set in `andy.json` or other profiles. For other models refer to the table below.
 
 4. In terminal/command prompt, run `npm install` from the installed directory
 
@@ -65,6 +65,7 @@ You can configure the agent's name, model, and prompts in their profile like `an
 | `xai` | `XAI_API_KEY` | [docs](https://docs.x.ai/docs) |
 | `deepseek` | `DEEPSEEK_API_KEY` | [docs](https://api-docs.deepseek.com/) |
 | `ollama` (local) | n/a | [docs](https://ollama.com/library) |
+| `lmstudio` (local) | n/a | [docs](https://lmstudio.ai/docs) |
 | `qwen` | `QWEN_API_KEY` | [Intl.](https://www.alibabacloud.com/help/en/model-studio/developer-reference/use-qwen-by-calling-api)/[cn](https://help.aliyun.com/zh/model-studio/getting-started/models) |
 | `mistral` | `MISTRAL_API_KEY` | [docs](https://docs.mistral.ai/getting-started/models/models_overview/) |
 | `replicate` | `REPLICATE_API_KEY` | [docs](https://replicate.com/collections/language-models) |
@@ -82,11 +83,22 @@ You can configure the agent's name, model, and prompts in their profile like `an
 
 For more comprehensive model configuration and syntax, see [Model Specifications](#model-specifications).
 
-For local models we support [ollama](https://ollama.com/) and we provide our own finetuned models for you to use. 
-To install our models, install ollama and run the following terminal command:
+For local models we support [Ollama](https://ollama.com/), [vLLM](https://docs.vllm.ai/), and [LM Studio](https://lmstudio.ai/). We provide our own finetuned Ollama models for you to use.
+To install our Ollama models, install Ollama and run the following terminal command:
 ```bash
 ollama pull sweaterdog/andy-4:micro-q8_0 && ollama pull embeddinggemma
 ```
+
+To use LM Studio, start its local OpenAI-compatible server and select the loaded model in a profile:
+```json
+"model": {
+  "api": "lmstudio",
+  "model": "local-model",
+  "url": "http://127.0.0.1:1234/v1"
+}
+```
+When running Mindcraft in Docker, use `http://host.docker.internal:1234/v1` instead of `http://127.0.0.1:1234/v1` so the container can reach LM Studio on the host machine.
+If Docker still reports `ECONNREFUSED`, make sure the LM Studio local server is running on port `1234` and is allowed to accept connections from the host network.
 
 ## Online Servers
 To connect to online servers your bot will need an official Microsoft/Minecraft account. You can use your own personal one, but will need another account if you want to connect too and play with it. To connect, change these lines in `settings.js`:
@@ -212,7 +224,7 @@ Embedding models are used to embed and efficiently select relevant examples for 
 
 Supported Embedding APIs: `openai`, `google`, `replicate`, `huggingface`, `novita`
 
-If you try to use an unsupported model, then it will default to a simple word-overlap method. Expect reduced performance. We recommend using supported embedding APIs.
+If you try to use an unsupported model, then it will default to a simple word-overlap method. Expect reduced performance. LM Studio does not provide embeddings in this integration, so set `embedding` to a supported provider if you want embedding-based example and code-doc selection.
 
 ## Voice Synthesis Models
 

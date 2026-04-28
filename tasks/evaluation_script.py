@@ -570,6 +570,12 @@ def make_profiles(agent_names, models, apis, template_profile="profiles/collab_p
                 "model": models[index], 
                 "url": url
             }
+        elif apis[index] == "lmstudio":
+            profile["model"] = {
+                "api": "lmstudio",
+                "model": models[index],
+                "url": url
+            }
         elif apis[index] == "ollama":
             profile["model"] = {
                 "api": "ollama",

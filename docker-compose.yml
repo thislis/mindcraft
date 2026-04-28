@@ -3,9 +3,10 @@ services:
     build: .
     environment:
       SETTINGS_JSON: |
-        {"auto_open_ui": false}
+        {"auto_open_ui": false, "render_bot_view": false, "allow_vision": false}
     volumes:
       - ./settings.js:/app/settings.js
+      - ./andy.json:/app/andy.json
       - ./keys.json:/app/keys.json
       - ./profiles:/app/profiles
       - ./bots:/app/bots

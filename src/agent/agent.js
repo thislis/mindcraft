@@ -109,9 +109,21 @@ export class Agent {
         this.bot.once('spawn', async () => {
             try {
                 clearTimeout(spawnTimeout);
-                addBrowserViewer(this.bot, count_id);
-                console.log('Initializing vision intepreter...');
-                this.vision_interpreter = new VisionInterpreter(this, settings.allow_vision);
+                try {
+                    addBrowserViewer(this.bot, count_id);
+                } catch (error) {
+                    console.warn('Failed to initialize browser viewer. Continuing without bot view.');
+                    console.warn(error);
+                }
+
+                console.log('Initializing vision interpreter...');
+                try {
+                    this.vision_interpreter = new VisionInterpreter(this, settings.allow_vision);
+                } catch (error) {
+                    console.warn('Failed to initialize vision. Continuing with vision disabled.');
+                    console.warn(error);
+                    this.vision_interpreter = new VisionInterpreter(this, false);
+                }
 
                 // wait for a bit so stats are not undefined
                 await new Promise((resolve) => setTimeout(resolve, 1000));
