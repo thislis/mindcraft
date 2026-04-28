@@ -1,0 +1,9 @@
+{
+    "name": "lmstudio",
+
+    "model": {
+        "api": "lmstudio",
+        "model": "google/gemma-4-e4b",
+        "url": "http://host.docker.internal:1234/v1"
+    }
+}

@@ -34,15 +34,29 @@ export function selectAPI(profile) {
     if (typeof profile === 'string' || profile instanceof String) {
         profile = {model: profile};
     }
+    if (!profile || typeof profile !== 'object') {
+        throw new Error('Invalid model profile:', profile);
+    }
     // backwards compatibility with local->ollama
-    if (profile.api?.includes('local') || profile.model?.includes('local')) {
+    if (typeof profile.api === 'string' && profile.api.includes('local')) {
         profile.api = 'ollama';
+    }
+    if (typeof profile.model === 'string' && profile.model.includes('local')) {
+        if (!profile.api) {
+            profile.api = 'ollama';
+        }
+        profile.model = profile.model.replace('local', 'ollama');
+    }
+    if (!profile.api && !profile.model) {
+        throw new Error('Model profile must specify an api or model.');
+    }
+    if (profile.api === 'ollama' && typeof profile.model === 'string' && profile.model.includes('local')) {
         if (profile.model) {
             profile.model = profile.model.replace('local', 'ollama');
         }
     }
     if (!profile.api) {
-        const api = Object.keys(apiMap).find(key => profile.model?.startsWith(key));
+        const api = Object.keys(apiMap).find(key => profile.model === key || profile.model?.startsWith(key + '/'));
         if (api) {
             profile.api = api;
         }
@@ -70,7 +84,9 @@ export function selectAPI(profile) {
     if (!apiMap[profile.api]) {
         throw new Error('Unknown api:', profile.api);
     }
-    let model_name = profile.model.replace(profile.api + '/', ''); // remove prefix
+    let model_name = typeof profile.model === 'string'
+        ? profile.model.replace(profile.api + '/', '')
+        : null; // remove prefix
     profile.model = model_name === "" ? null : model_name; // if model is empty, set to null
     return profile;
 }

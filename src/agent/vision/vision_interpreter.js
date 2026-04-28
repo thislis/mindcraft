@@ -8,7 +8,13 @@ export class VisionInterpreter {
         this.allow_vision = allow_vision;
         this.fp = './bots/'+agent.name+'/screenshots/';
         if (allow_vision) {
-            this.camera = new Camera(agent.bot, this.fp);
+            try {
+                this.camera = new Camera(agent.bot, this.fp);
+            } catch (error) {
+                console.warn('Vision camera failed to initialize. Vision is disabled.');
+                console.warn(error);
+                this.allow_vision = false;
+            }
         }
     }
 
@@ -78,4 +84,4 @@ export class VisionInterpreter {
             return `Error reading image: ${error.message}`;
         }
     }
-} 
+}
